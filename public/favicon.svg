@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FlavorDash">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0B0A08" stroke="#F5A524" stroke-opacity=".38" stroke-width="2" />
+  <path d="M31.5 8.5c5.4 8.2 12.8 13.6 12.8 23.4a12.8 12.8 0 0 1-25.6 0c0-5.4 2.7-9.2 6.3-13.7 0 4.5 1.9 7.4 4.5 8.3-.9-6.3-.1-11.8 2-18Z" fill="#F5A524" />
+  <path d="M31.6 28.5c2.8 3.7 5.5 6.5 5.5 11.1a5.5 5.5 0 0 1-11 0c0-3.8 2.7-7.3 5.5-11.1Z" fill="#E4572E" />
+  <path d="M42 13c3-1.5 6-1.9 8.7-1.1" fill="none" stroke="#FFC857" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M40 20c2.4-1.2 4.8-1.6 7-1.1" fill="none" stroke="#FFC857" stroke-opacity=".78" stroke-width="2.6" stroke-linecap="round" />
+</svg>
