@@ -33,6 +33,7 @@ export const translations = {
       badge: "Chef's pick",
       badgeDish: 'Ember Double',
       badgeNote: 'Double smash · smoked aioli',
+      orderNow: 'Order Now',
     },
     menu: {
       eyebrow: "Tonight's menu",
@@ -41,6 +42,7 @@ export const translations = {
         'Eighteen plates, poured drinks and a few things worth saving room for.',
       showing: 'Showing {count} of {total} dishes',
       showingOne: 'Showing 1 of {total} dishes',
+      categoriesLabel: 'Menu categories',
       clearFilters: 'Clear filters',
       resultFor: 'for “{query}”',
       emptyTitle: 'Nothing on the pass matches that.',
@@ -60,6 +62,11 @@ export const translations = {
       open: 'Quick view of {name}',
       ingredients: 'Ingredients',
       nutrition: 'Nutrition',
+      sizeLabel: 'Choose a size',
+      included: 'Included',
+      extrasLabel: 'Add extras',
+      quantityLabel: 'Quantity',
+      addFor: 'Add for {price}',
       customize: 'Make it yours',
       customizeHint: 'Pick a quick option or write a note for the kitchen.',
       notePlaceholder: 'Anything we should know?',
@@ -299,7 +306,6 @@ export const translations = {
       reordered: '{count} items added from {ref}.',
       reorderPartial: 'Some items are no longer available.',
       noteUpdated: 'Note updated.',
-      orderPlaced: 'Order placed.',
     },
     footer: {
       tagline: 'A kitchen that never sleeps.',
@@ -402,6 +408,7 @@ export const translations = {
       badge: 'اختيار الشيف',
       badgeDish: 'إمبر دوبل',
       badgeNote: 'سماش مزدوج · أيولي مدخّن',
+      orderNow: 'اطلب الآن',
     },
     menu: {
       eyebrow: 'قائمة الليلة',
@@ -410,6 +417,7 @@ export const translations = {
         'ثمانية عشر طبقاً، مشروبات مُصبّة، وأشياء تستحق أن تحجز لها مكاناً.',
       showing: 'عرض {count} من {total} طبقاً',
       showingOne: 'عرض طبق واحد من {total}',
+      categoriesLabel: 'فئات القائمة',
       clearFilters: 'مسح الفلاتر',
       resultFor: 'عن “{query}”',
       emptyTitle: 'لا شيء على الطاولة يطابق ذلك.',
@@ -427,6 +435,11 @@ export const translations = {
       open: 'عرض سريع لـ {name}',
       ingredients: 'المكونات',
       nutrition: 'القيم الغذائية',
+      sizeLabel: 'اختر الحجم',
+      included: 'مُدرَج',
+      extrasLabel: 'إضافات',
+      quantityLabel: 'الكمية',
+      addFor: 'أضف بسعر {price}',
       customize: 'اجعله على طريقتك',
       customizeHint: 'اختر خياراً سريعاً أو اكتب ملاحظة للمطبخ.',
       notePlaceholder: 'هل هناك شيء يجب أن نعرفه؟',
@@ -436,7 +449,7 @@ export const translations = {
       title: 'عن هذا الإصدار',
       subtitle: 'نموذج أعمالي صُمّم وهُندس من البداية إلى النهاية.',
       intro:
-        'يعمل فلافورداش بالكامل داخل المتصفح — بلا خادم خلفي أو خدمة دفع، مجرد نموذج واجهة أمامية مبني بعناية.',
+        'يعمل فلافورداش بالكامل داخل المتصفح — بلا خادم خلفي أو خدمة دفع، mere نموذج واجهة أمامية مبني بعناية.',
       highlights: {
         bilingual: {
           title: 'ثنائي اللغة مع دعم RTL',
@@ -448,7 +461,7 @@ export const translations = {
         },
         quickView: {
           title: 'عرض الطبق السريع',
-          body: 'نافذة أصلية تعرض المكونات والقيم الغذائية وملاحظات التخصيص مع إضافة مباشرة إلى السلة.',
+          body: 'نافذة أصلية تعرض المكونات والقيم الغذائية وحجم واختيارات إضافية وملاحظات للمطبخ.',
         },
         suggestions: {
           title: 'اقترح وجبة',
@@ -468,7 +481,7 @@ export const translations = {
         },
         a11y: {
           title: 'نوافذ يمكن الوصول إليها',
-          body: 'حوارات أصلية، وإغلاق بالخلفية أو Esc، وتحويل التركيز ومناطق حية للأخطاء والإشعارات والتأكيدات.',
+          body: 'حوارات أصلية، وإغلاق بالخلفية أو Esc، وتحويل focus handoff ومناطق حية للأخطاء والإشعارات والتأكيدات.',
         },
         shortcuts: {
           title: 'اختصارات لوحة المفاتيح',
@@ -515,7 +528,7 @@ export const translations = {
     },
     card: {
       add: 'أضف إلى السلة',
-      addAnother: 'أضف {name} مرة أخرى',
+      addAnother: 'أضف {name} مرّة أخرى',
       added: 'مضاف · {count}',
       note: 'أضف ملاحظة',
       noteHide: 'إخفاء الملاحظة',
@@ -663,9 +676,9 @@ export const translations = {
       promoApplied: 'تم تطبيق {code}.',
       promoRemoved: 'تمت إزالة رمز الخصم.',
       reordered: 'تمت إضافة {count} عناصر من {ref}.',
-      reorderPartial: 'بعض العناصر لم تعد متوفرة.',
+      reorderPartial: 'بعض elements لم تعد متوفرة.',
       noteUpdated: 'تم تحديث الملاحظة.',
-      orderPlaced: 'تم تأكيد الطلب.',
+      customizedAdded: 'تمت إضافة {name} باختياراتك.',
     },
     footer: {
       tagline: 'مطبخ لا ينام.',
@@ -695,7 +708,7 @@ export const translations = {
       min: 'دقيقة',
       kcal: 'سعرة',
       items: 'عناصر',
-      item: 'عنصر',
+      item: 'عناصر',
       each: 'للقطعة',
       free: 'مجاناً',
       apply: 'تطبيق',
