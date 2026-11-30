@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import FoodArt from './FoodArt'
 
 function photoUrl(photo, width, quality) {
   return `https://images.unsplash.com/photo-${photo}?auto=format&fit=crop&q=${quality}&w=${width}`
@@ -7,8 +6,6 @@ function photoUrl(photo, width, quality) {
 
 export default function FoodPhoto({
   photo,
-  motif,
-  palette,
   alt,
   className = '',
   priority = false,
@@ -19,8 +16,6 @@ export default function FoodPhoto({
 
   return (
     <div className={`food-photo ${className}`}>
-      <FoodArt motif={motif} palette={palette} className="absolute inset-0 size-full" />
-
       {photo && !failed ? (
         <img
           key={photo}

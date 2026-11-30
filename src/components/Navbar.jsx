@@ -1,4 +1,4 @@
-import { Receipt, Search, ShoppingBag, X } from 'lucide-react'
+import { Receipt, Search, ShoppingBag, X, Flame } from 'lucide-react'
 import { useLocale } from '../i18n/locale-context'
 import { useShop } from '../state/shop-context'
 import LanguageToggle from './LanguageToggle'
@@ -6,11 +6,9 @@ import ThemeToggle from './ThemeToggle'
 
 function LogoMark() {
   return (
-    <img
-      src="/favicon.svg"
-      alt=""
+    <Flame
+      className="size-5 rtl:-scale-x-100"
       aria-hidden="true"
-      className="size-10 shrink-0"
     />
   )
 }
