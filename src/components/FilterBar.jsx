@@ -67,29 +67,36 @@ export default function FilterBar({
           </p>
         </div>
 
-        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          {categories.map((item) => {
-            const active = category === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onCategory(item.id)}
-                aria-pressed={active}
-                className={`pill shrink-0 ${active ? 'pill-active' : 'pill-idle'}`}
-              >
-                {item.label[locale]}
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
-                    active ? 'bg-saffron/15 text-saffron' : 'bg-white/5 text-cream/80'
-                  }`}
+        <nav
+          aria-label={t('menu.categoriesLabel')}
+          className="category-bar sticky top-[6.6rem] z-30 -mx-4 border-y border-white/10 bg-ink-950/85 px-4 py-2.5 backdrop-blur-lg sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+        >
+          <div className="no-scrollbar flex gap-2 overflow-x-auto">
+            {categories.map((item) => {
+              const active = category === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onCategory(item.id)}
+                  aria-pressed={active}
+                  className={`pill shrink-0 ${active ? 'pill-active' : 'pill-idle'}`}
                 >
-                  {counts[item.id] ?? 0}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+                  {item.label[locale]}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
+                      active
+                        ? 'bg-saffron/15 text-saffron'
+                        : 'bg-white/5 text-cream/80'
+                    }`}
+                  >
+                    {counts[item.id] ?? 0}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </nav>
 
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="menu-sort" className="label-xs me-1">

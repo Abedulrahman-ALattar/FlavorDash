@@ -3,7 +3,7 @@ import { Plus, Sparkles } from 'lucide-react'
 import { useLocale } from '../i18n/locale-context'
 import { useShop } from '../state/shop-context'
 import { suggestPairings } from '../utils/pairing'
-import FoodArt from './FoodArt'
+import FoodPhoto from './FoodPhoto'
 import Money from './Money'
 
 export default function CartPairing({ showToast }) {
@@ -36,9 +36,11 @@ export default function CartPairing({ showToast }) {
             key={dish.id}
             className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-ink-900/60 p-2"
           >
-            <FoodArt
+            <FoodPhoto
+              photo={dish.photo}
               motif={dish.art}
               palette={dish.palette}
+              alt={dish.name[locale]}
               className="size-11 shrink-0 rounded-lg border border-white/10"
             />
             <div className="min-w-0 flex-1">

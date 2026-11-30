@@ -5,7 +5,7 @@ import { useLocale } from '../i18n/locale-context'
 import { useShop } from '../state/shop-context'
 import { formatCurrency, formatNumber } from '../utils/format'
 import { SUGGESTION_MODES, suggestMeals } from '../utils/suggestions'
-import FoodArt from './FoodArt'
+import FoodPhoto from './FoodPhoto'
 import Money from './Money'
 
 const PICK_LIMIT = 3
@@ -172,9 +172,11 @@ export default function MealSuggestions({ showToast, onOpenDish }) {
                 aria-label={t('quickView.open', { name })}
                 className="shrink-0 rounded-xl"
               >
-                <FoodArt
+                <FoodPhoto
+                  photo={dish.photo}
                   motif={dish.art}
                   palette={dish.palette}
+                  alt={name}
                   className="size-16 rounded-xl"
                 />
               </button>
@@ -209,7 +211,7 @@ export default function MealSuggestions({ showToast, onOpenDish }) {
                     type="button"
                     onClick={() => handleAdd(dish)}
                     aria-label={t('suggest.add', { name })}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-saffron px-3 py-1.5 text-[11px] font-semibold text-ink-950 transition hover:bg-[#ffb84d] active:scale-[.98]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-saffron px-3 py-1.5 text-[11px] font-semibold text-ink-950 transition hover:bg-saffron/85 active:scale-[.98]"
                   >
                     <Plus className="size-3" aria-hidden="true" />
                     {t('suggest.addShort')}

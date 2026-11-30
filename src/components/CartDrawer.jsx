@@ -14,8 +14,9 @@ import { MAX_NOTE } from '../state/shopReducer'
 import { formatCurrency } from '../utils/format'
 import { FREE_DELIVERY_THRESHOLD } from '../utils/pricing'
 import CartPairing from './CartPairing'
+import CustomizationSummary from './CustomizationSummary'
 import EmptyState from './EmptyState'
-import FoodArt from './FoodArt'
+import FoodPhoto from './FoodPhoto'
 import ModalShell from './ModalShell'
 import ModeToggle from './ModeToggle'
 import Money from './Money'
@@ -45,9 +46,11 @@ function CartLine({ line, showToast, onRemove }) {
   return (
     <li className="rounded-2xl border border-white/10 bg-white/[.02] p-3">
       <div className="flex gap-3">
-        <FoodArt
+        <FoodPhoto
+          photo={line.dish.photo}
           motif={line.dish.art}
           palette={line.dish.palette}
+          alt={name}
           className="size-20 shrink-0 rounded-xl border border-white/10"
         />
 
@@ -55,6 +58,10 @@ function CartLine({ line, showToast, onRemove }) {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-cream">{name}</p>
+              <CustomizationSummary
+                options={line.options}
+                className="mt-0.5 block truncate text-[11px] font-medium text-saffron"
+              />
               <p className="mt-0.5 text-[11px] text-smoke">
                 <Money value={line.price} /> {t('cart.each')}
               </p>

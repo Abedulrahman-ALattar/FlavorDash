@@ -1,13 +1,15 @@
 export const categories = [
   { id: 'all', label: { en: 'All', ar: 'الكل' } },
-  { id: 'mains', label: { en: 'Burgers & Mains', ar: 'البرجر والأطباق الرئيسية' } },
-  { id: 'sides', label: { en: 'Sides & Drinks', ar: 'المقبلات والمشروبات' } },
+  { id: 'burgers', label: { en: 'Burgers', ar: 'البرجر' } },
+  { id: 'mains', label: { en: 'Mains', ar: 'الأطباق الرئيسية' } },
+  { id: 'sides', label: { en: 'Sides', ar: 'المقبلات' } },
+  { id: 'drinks', label: { en: 'Drinks', ar: 'المشروبات' } },
   { id: 'desserts', label: { en: 'Desserts', ar: 'الحلويات' } },
 ]
 
 export const tagLabels = {
   signature: { en: 'Signature', ar: 'توقيع الشيف' },
-  'best-seller': { en: 'Best Seller', ar: 'الأكثر طلباً' },
+  'best-seller': { en: 'Bestseller', ar: 'الأكثر طلباً' },
   new: { en: 'New', ar: 'جديد' },
 }
 
@@ -38,10 +40,22 @@ export const sortOptions = [
   { id: 'prep-asc', label: { en: 'Fastest Prep', ar: 'الأسرع تحضيراً' } },
 ]
 
+export const sizeOptions = [
+  { id: 'regular', label: { en: 'Regular', ar: 'عادية' }, delta: 0 },
+  { id: 'large', label: { en: 'Large', ar: 'كبيرة' }, delta: 3 },
+]
+
+export const extraOptions = [
+  { id: 'extra-cheese', label: { en: 'Extra cheese', ar: 'جبن إضافي' }, delta: 1.5 },
+  { id: 'extra-sauce', label: { en: 'Extra sauce', ar: 'صوص إضافي' }, delta: 0.75 },
+  { id: 'avocado', label: { en: 'Avocado', ar: 'أفوكادو' }, delta: 2 },
+  { id: 'chili-crisp', label: { en: 'Chili crisp', ar: 'زيت فلفل مقرمش' }, delta: 1 },
+]
+
 export const dishes = [
   {
     id: 'ember-double',
-    category: 'mains',
+    category: 'burgers',
     price: 16.5,
     name: { en: 'Ember Double', ar: 'إمبر دوبل' },
     description: {
@@ -55,10 +69,11 @@ export const dishes = [
     prep: 18,
     art: 'double-burger',
     palette: 'ember',
+    photo: '1568901346375-23c9450c58cd',
   },
   {
     id: 'midnight-smash',
-    category: 'mains',
+    category: 'burgers',
     price: 14,
     name: { en: 'Midnight Smash', ar: 'ميدنايت سماش' },
     description: {
@@ -72,10 +87,11 @@ export const dishes = [
     prep: 14,
     art: 'smash-burger',
     palette: 'saffron',
+    photo: '1550547660-d9450f859349',
   },
   {
     id: 'harissa-chicken',
-    category: 'mains',
+    category: 'burgers',
     price: 15.5,
     name: { en: 'Harissa Chicken Burger', ar: 'برجر الدجاج بالهريسة' },
     description: {
@@ -89,6 +105,7 @@ export const dishes = [
     prep: 16,
     art: 'chicken-burger',
     palette: 'chili',
+    photo: '1606755962773-d324e0a13086',
   },
   {
     id: 'blackened-ribeye',
@@ -106,6 +123,7 @@ export const dishes = [
     prep: 24,
     art: 'steak',
     palette: 'cocoa',
+    photo: '1546833999-b9f581a1996d',
   },
   {
     id: 'smoked-brisket',
@@ -123,6 +141,7 @@ export const dishes = [
     prep: 22,
     art: 'brisket',
     palette: 'ember',
+    photo: '1544025162-d76694265947',
   },
   {
     id: 'charred-miso-pasta',
@@ -140,6 +159,7 @@ export const dishes = [
     prep: 18,
     art: 'pasta',
     palette: 'sage',
+    photo: '1473093295043-cdd812d0e601',
   },
   {
     id: 'firebird-tacos',
@@ -157,6 +177,7 @@ export const dishes = [
     prep: 14,
     art: 'tacos',
     palette: 'chili',
+    photo: '1551504734-5ee1c4a1479b',
   },
   {
     id: 'ember-fries',
@@ -174,6 +195,7 @@ export const dishes = [
     prep: 9,
     art: 'fries',
     palette: 'saffron',
+    photo: '1573080496219-bb080dd4f877',
   },
   {
     id: 'charred-corn',
@@ -191,6 +213,7 @@ export const dishes = [
     prep: 10,
     art: 'corn',
     palette: 'saffron',
+    photo: '1551754655-cd27e38d2076',
   },
   {
     id: 'buttermilk-wings',
@@ -208,6 +231,7 @@ export const dishes = [
     prep: 16,
     art: 'wings',
     palette: 'chili',
+    photo: '1608039829572-78524f79c4c7',
   },
   {
     id: 'little-gem-salad',
@@ -225,10 +249,11 @@ export const dishes = [
     prep: 8,
     art: 'salad',
     palette: 'sage',
+    photo: '1512621776951-a57141f2eefd',
   },
   {
     id: 'pomegranate-spritz',
-    category: 'sides',
+    category: 'drinks',
     price: 6,
     name: { en: 'Pomegranate Spritz', ar: 'سبريتز الرمان' },
     description: {
@@ -242,10 +267,11 @@ export const dishes = [
     prep: 4,
     art: 'spritz',
     palette: 'chili',
+    photo: '1536935338788-846bb9981813',
   },
   {
     id: 'maple-cold-brew',
-    category: 'sides',
+    category: 'drinks',
     price: 5.5,
     name: { en: 'Salted Maple Cold Brew', ar: 'قهوة باردة بالقيقب' },
     description: {
@@ -259,6 +285,7 @@ export const dishes = [
     prep: 4,
     art: 'cold-brew',
     palette: 'cocoa',
+    photo: '1461023058943-07fcbe16d735',
   },
   {
     id: 'charred-broccolini',
@@ -276,6 +303,7 @@ export const dishes = [
     prep: 10,
     art: 'broccolini',
     palette: 'sage',
+    photo: '1459411621453-7b03977f4bfc',
   },
   {
     id: 'basque-cheesecake',
@@ -293,6 +321,7 @@ export const dishes = [
     prep: 6,
     art: 'cheesecake',
     palette: 'cream',
+    photo: '1533134242443-d4fd215305ad',
   },
   {
     id: 'dark-chocolate-tart',
@@ -310,6 +339,7 @@ export const dishes = [
     prep: 6,
     art: 'tart',
     palette: 'cocoa',
+    photo: '1606313564200-e75d5e30476c',
   },
   {
     id: 'pistachio-semifreddo',
@@ -327,6 +357,7 @@ export const dishes = [
     prep: 5,
     art: 'semifreddo',
     palette: 'sage',
+    photo: '1567206563064-6f60f40a2b57',
   },
   {
     id: 'sticky-date-pudding',
@@ -344,6 +375,7 @@ export const dishes = [
     prep: 8,
     art: 'pudding',
     palette: 'saffron',
+    photo: '1541783245831-57d6fb0926d3',
   },
 ]
 

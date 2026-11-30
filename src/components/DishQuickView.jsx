@@ -1,13 +1,20 @@
 import { useState } from 'react'
-import { Clock, Flame, Leaf, Sprout, WheatOff, X } from 'lucide-react'
-import { dietLabels, tagLabels } from '../data/menuData'
+import { Check, Clock, Flame, Leaf, Sprout, WheatOff, X } from 'lucide-react'
+import {
+  dietLabels,
+  extraOptions,
+  sizeOptions,
+  tagLabels,
+} from '../data/menuData'
 import { useLocale } from '../i18n/locale-context'
-import { MAX_NOTE } from '../state/shopReducer'
+import { MAX_NOTE, MAX_QTY } from '../state/shopReducer'
 import { useShop } from '../state/shop-context'
-import { formatNumber } from '../utils/format'
-import FoodArt from './FoodArt'
+import { unitPriceFor } from '../utils/customization'
+import { formatCurrency, formatNumber } from '../utils/format'
+import FoodPhoto from './FoodPhoto'
 import ModalShell from './ModalShell'
 import Money from './Money'
+import QuantityStepper from './QuantityStepper'
 
 const DIET_ICONS = {
   vegetarian: Leaf,
@@ -19,12 +26,17 @@ export default function DishQuickView({ dish, onClose, showToast }) {
   const { locale, t } = useLocale()
   const { addItem } = useShop()
   const [note, setNote] = useState('')
+  const [size, setSize] = useState('regular')
+  const [extras, setExtras] = useState([])
+  const [qty, setQty] = useState(1)
 
   if (!dish) return null
 
   const name = dish.name[locale]
   const tag = dish.tags[0]
   const suggestions = t('notes.suggestions')
+  const options = { size, extras }
+  const unitPrice = unitPriceFor(dish, options)
   const ingredients = String(dish.description[locale] ?? '')
     .split(/[,،]/)
     .map((part) => part.trim())
@@ -48,11 +60,19 @@ export default function DishQuickView({ dish, onClose, showToast }) {
     })
   }
 
+  const toggleExtra = (id) => {
+    setExtras((current) =>
+      current.includes(id)
+        ? current.filter((extra) => extra !== id)
+        : [...current, id],
+    )
+  }
+
   const handleAdd = () => {
-    addItem(dish.id, note)
+    addItem(dish.id, note, qty, options)
     showToast(
-      note.trim()
-        ? t('toast.addedWithNote', { name })
+      size !== 'regular' || extras.length > 0 || note.trim()
+        ? t('toast.customizedAdded', { name })
         : t('toast.added', { name }),
     )
     onClose()
@@ -84,9 +104,11 @@ export default function DishQuickView({ dish, onClose, showToast }) {
         </header>
 
         <div className="quick-view-scroll min-h-0 flex-1 overflow-y-auto">
-          <FoodArt
+          <FoodPhoto
+            photo={dish.photo}
             motif={dish.art}
             palette={dish.palette}
+            alt={name}
             className="aspect-[16/9] w-full"
           />
 
@@ -94,7 +116,7 @@ export default function DishQuickView({ dish, onClose, showToast }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Money
-                  value={dish.price}
+                  value={unitPrice}
                   className="font-display text-2xl font-semibold text-saffron"
                 />
                 {tag ? (
@@ -158,20 +180,71 @@ export default function DishQuickView({ dish, onClose, showToast }) {
             </section>
 
             <section>
-              <h3 className="label-xs">{t('quickView.nutrition')}</h3>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[.02] p-3">
-                  <p className="text-lg font-semibold tabular-nums text-cream">
-                    {formatNumber(dish.kcal, locale)}
-                  </p>
-                  <p className="text-[11px] text-smoke">{t('common.kcal')}</p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[.02] p-3">
-                  <p className="text-lg font-semibold tabular-nums text-cream">
-                    {formatNumber(dish.prep, locale)}
-                  </p>
-                  <p className="text-[11px] text-smoke">{t('common.min')}</p>
-                </div>
+              <h3 className="label-xs">{t('quickView.sizeLabel')}</h3>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {sizeOptions.map((option) => {
+                  const active = size === option.id
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSize(option.id)}
+                      className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-start transition ${
+                        active
+                          ? 'border-saffron/50 bg-saffron/10 text-saffron'
+                          : 'border-white/10 bg-white/[.02] text-cream/80 hover:border-white/20'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold">
+                        {t(`options.size.${option.id}`)}
+                      </span>
+                      <span className="text-[11px] tabular-nums text-smoke">
+                        {option.delta
+                          ? `+ ${formatCurrency(option.delta)}`
+                          : t('quickView.included')}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+
+            <section>
+              <h3 className="label-xs">{t('quickView.extrasLabel')}</h3>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {extraOptions.map((option) => {
+                  const active = extras.includes(option.id)
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleExtra(option.id)}
+                      className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-start transition ${
+                        active
+                          ? 'border-saffron/50 bg-saffron/10 text-saffron'
+                          : 'border-white/10 bg-white/[.02] text-cream/80 hover:border-white/20'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                        <span
+                          className={`inline-flex size-5 shrink-0 items-center justify-center rounded-md border ${
+                            active
+                              ? 'border-saffron bg-saffron text-ink-950'
+                              : 'border-white/20'
+                          }`}
+                        >
+                          {active ? <Check className="size-3" aria-hidden="true" /> : null}
+                        </span>
+                        <span className="truncate">{t(`options.extra.${option.id}`)}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] tabular-nums text-smoke">
+                        + {formatCurrency(option.delta)}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </section>
 
@@ -220,6 +293,23 @@ export default function DishQuickView({ dish, onClose, showToast }) {
                 {t('card.noteCount', { count: note.length })}
               </p>
             </section>
+
+            <section>
+              <h3 className="label-xs">{t('quickView.quantityLabel')}</h3>
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.02] px-3 py-2.5">
+                <QuantityStepper
+                  qty={qty}
+                  min={1}
+                  max={MAX_QTY}
+                  onDecrease={() => setQty((current) => Math.max(1, current - 1))}
+                  onIncrease={() => setQty((current) => Math.min(MAX_QTY, current + 1))}
+                  size="sm"
+                />
+                <p className="text-sm font-semibold tabular-nums text-saffron">
+                  {formatCurrency(unitPrice * qty)}
+                </p>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -229,8 +319,8 @@ export default function DishQuickView({ dish, onClose, showToast }) {
             onClick={handleAdd}
             className="btn-primary w-full justify-between px-5 py-3.5"
           >
-            <span>{t('card.add')}</span>
-            <Money value={dish.price} className="font-semibold" />
+            <span>{t('quickView.addFor', { price: formatCurrency(unitPrice * qty) })}</span>
+            <Money value={unitPrice * qty} className="font-semibold" />
           </button>
         </footer>
       </div>

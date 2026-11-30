@@ -13,8 +13,9 @@ import { dietLabels, tagLabels } from '../data/menuData'
 import { useLocale } from '../i18n/locale-context'
 import { MAX_NOTE, MAX_QTY, normalizeNote } from '../state/shopReducer'
 import { useShop } from '../state/shop-context'
+import { normalizeOptions } from '../utils/customization'
 import { formatNumber } from '../utils/format'
-import FoodArt from './FoodArt'
+import FoodPhoto from './FoodPhoto'
 import Money from './Money'
 import QuantityStepper from './QuantityStepper'
 
@@ -39,7 +40,11 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
   const name = dish.name[locale]
   const tag = dish.tags[0]
   const isFavorite = favorites.includes(dish.id)
-  const cartLines = cart.filter((line) => line.dishId === dish.id)
+  const cartLines = cart.filter((line) => {
+    if (line.dishId !== dish.id) return false
+    const options = normalizeOptions(line.options)
+    return options.size === 'regular' && options.extras.length === 0
+  })
   const cartQty = cartLines.reduce((sum, line) => sum + line.qty, 0)
   const suggestions = t('notes.suggestions')
 
@@ -107,21 +112,31 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
           aria-label={t('quickView.open', { name })}
           className="block w-full cursor-pointer text-start"
         >
-          <FoodArt
+          <FoodPhoto
+            photo={dish.photo}
             motif={dish.art}
             palette={dish.palette}
-            className="aspect-[4/3] transition duration-500 group-hover:scale-[1.03]"
+            alt={name}
+            className="aspect-[16/10] w-full"
           />
         </button>
-        {tag ? (
-          <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[11px] font-semibold text-cream backdrop-blur-sm">
-            <span
-              className={`size-1.5 rounded-full ${TAG_DOT[tag] ?? 'bg-saffron'}`}
-              aria-hidden="true"
-            />
-            {tagLabels[tag]?.[locale] ?? tag}
-          </span>
-        ) : null}
+        <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
+          {tag ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[11px] font-semibold text-cream backdrop-blur-sm">
+              <span
+                className={`size-1.5 rounded-full ${TAG_DOT[tag] ?? 'bg-saffron'}`}
+                aria-hidden="true"
+              />
+              {tagLabels[tag]?.[locale] ?? tag}
+            </span>
+          ) : null}
+          {dish.spicy > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-ember/30 bg-ember/20 px-2.5 py-1 text-[11px] font-semibold text-[#ffb9a3] backdrop-blur-sm">
+              <Flame className="size-3 fill-ember/40" aria-hidden="true" />
+              {dietLabels.spicy[locale]}
+            </span>
+          ) : null}
+        </div>
         <button
           type="button"
           onClick={handleFavorite}
@@ -249,7 +264,7 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <Money
             value={dish.price}
-            className="text-base font-semibold text-cream"
+            className="text-lg font-bold tabular-nums text-cream"
           />
           {cartQty > 0 ? (
             <QuantityStepper
@@ -265,7 +280,7 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
               type="button"
               onClick={handleAdd}
               aria-label={t('card.add')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-saffron px-4 py-2.5 text-xs font-semibold text-ink-950 transition active:scale-[.98] hover:bg-[#ffb84d]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-saffron px-4 py-2.5 text-xs font-semibold text-ink-950 transition active:scale-[.98] hover:bg-saffron/85"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               {t('card.add')}
