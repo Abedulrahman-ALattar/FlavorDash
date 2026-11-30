@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 export default function ModalShell({
   open,
@@ -9,6 +10,7 @@ export default function ModalShell({
   className = '',
 }) {
   const dialogRef = useRef(null)
+  useFocusTrap(open)
 
   useEffect(() => {
     const dialog = dialogRef.current
