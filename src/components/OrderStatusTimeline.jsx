@@ -1,46 +1,62 @@
-import { useState } from 'react'
-import { Check, ChefHat, RotateCcw, ShoppingBag, Truck } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, ChefHat, CheckCircle2, RotateCcw, ShoppingBag, Truck } from 'lucide-react'
 import { useLocale } from '../i18n/locale-context'
 import { formatNumber } from '../utils/format'
 
-const ETA_RANGES = {
+const STAGE_SECONDS = 9
+
+const TIMELINES = {
   delivery: [
-    [25, 35],
-    [10, 20],
-    [5, 10],
+    { labelKey: 'confirmed', icon: Check, eta: [25, 35] },
+    { labelKey: 'preparing', icon: ChefHat, eta: [10, 20] },
+    { labelKey: 'outForDelivery', icon: Truck, eta: [5, 10] },
+    { labelKey: 'delivered', icon: CheckCircle2, eta: [0, 2] },
   ],
   pickup: [
-    [15, 20],
-    [8, 12],
-    [0, 3],
+    { labelKey: 'confirmed', icon: Check, eta: [15, 20] },
+    { labelKey: 'preparing', icon: ChefHat, eta: [8, 12] },
+    { labelKey: 'readyForPickup', icon: ShoppingBag, eta: [0, 3] },
+    { labelKey: 'pickedUp', icon: CheckCircle2, eta: [0, 1] },
   ],
 }
 
 export default function OrderStatusTimeline({ mode, order, onReorder }) {
   const { locale, t } = useLocale()
   const [stage, setStage] = useState(0)
+  const [elapsed, setElapsed] = useState(0)
   const pickup = mode === 'pickup'
-  const FinalIcon = pickup ? ShoppingBag : Truck
-  const etas = ETA_RANGES[pickup ? 'pickup' : 'delivery']
+  const stages = TIMELINES[pickup ? 'pickup' : 'delivery']
+  const lastStage = stages.length - 1
+  const atFinalStage = stage === lastStage
+  const remaining = Math.max(0, STAGE_SECONDS - elapsed)
+  const overallProgress = atFinalStage
+    ? 100
+    : Math.round(((stage + elapsed / STAGE_SECONDS) / stages.length) * 100)
 
-  const stages = [
-    { label: t('checkout.timeline.confirmed'), icon: Check },
-    { label: t('checkout.timeline.preparing'), icon: ChefHat },
-    {
-      label: pickup
-        ? t('checkout.timeline.finalPickup')
-        : t('checkout.timeline.finalDelivery'),
-      icon: FinalIcon,
-    },
-  ]
+  useEffect(() => {
+    if (atFinalStage) return undefined
+    const startedAt = Date.now()
+    const timer = window.setInterval(() => {
+      const seconds = Math.floor((Date.now() - startedAt) / 1000)
+      if (seconds >= STAGE_SECONDS) {
+        setElapsed(0)
+        setStage((current) => Math.min(current + 1, lastStage))
+      } else {
+        setElapsed(seconds)
+      }
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [atFinalStage, lastStage, stage])
 
-  const advance = () => setStage((current) => Math.min(current + 1, stages.length - 1))
-  const atFinalStage = stage === stages.length - 1
+  const advance = () => {
+    setElapsed(0)
+    setStage((current) => Math.min(current + 1, lastStage))
+  }
 
   return (
     <section
       aria-label={t('checkout.timeline.label')}
-      className="mx-auto mt-6 max-w-sm text-start"
+      className="mx-auto mt-6 max-w-md text-start"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="label-xs">{t('checkout.timeline.label')}</p>
@@ -52,13 +68,27 @@ export default function OrderStatusTimeline({ mode, order, onReorder }) {
         </p>
       </div>
 
-      <ol className="mt-3 grid gap-2 sm:grid-cols-3">
-        {stages.map(({ label, icon: Icon }, index) => {
+      <div
+        role="progressbar"
+        aria-label={t('checkout.timeline.progressLabel')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={overallProgress}
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"
+      >
+        <div
+          className="h-full rounded-full bg-saffron transition-[width] duration-700"
+          style={{ width: `${overallProgress}%` }}
+        />
+      </div>
+
+      <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+        {stages.map(({ labelKey, icon: Icon, eta }, index) => {
           const done = index < stage
           const current = index === stage
           return (
             <li
-              key={label}
+              key={labelKey}
               aria-current={current ? 'step' : undefined}
               className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-semibold ${
                 current
@@ -80,11 +110,13 @@ export default function OrderStatusTimeline({ mode, order, onReorder }) {
                 <Icon className="size-3.5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate">{label}</span>
+                <span className="block truncate">
+                  {t(`checkout.timeline.${labelKey}`)}
+                </span>
                 <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-smoke">
                   {t('checkout.timeline.etaRange', {
-                    from: formatNumber(etas[index][0], locale),
-                    to: formatNumber(etas[index][1], locale),
+                    from: formatNumber(eta[0], locale),
+                    to: formatNumber(eta[1], locale),
                   })}
                 </span>
               </span>
@@ -104,6 +136,13 @@ export default function OrderStatusTimeline({ mode, order, onReorder }) {
             ? t('checkout.timeline.complete')
             : t('checkout.timeline.simulate')}
         </button>
+        <p className="text-[11px] tabular-nums text-smoke" aria-live="polite">
+          {atFinalStage
+            ? t('checkout.timeline.completeHint')
+            : t('checkout.timeline.nextUpdate', {
+                seconds: formatNumber(remaining, locale),
+              })}
+        </p>
         {onReorder && order ? (
           <button
             type="button"

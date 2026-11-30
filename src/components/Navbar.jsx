@@ -2,6 +2,7 @@ import { Receipt, Search, ShoppingBag, X } from 'lucide-react'
 import { useLocale } from '../i18n/locale-context'
 import { useShop } from '../state/shop-context'
 import LanguageToggle from './LanguageToggle'
+import ThemeToggle from './ThemeToggle'
 
 function LogoMark() {
   return (
@@ -64,7 +65,7 @@ export default function Navbar({
   return (
     <header
       aria-label={t('a11y.header')}
-      className="sticky top-0 z-40 border-b border-white/10 bg-[#0d0b09] shadow-[0_10px_30px_rgba(0,0,0,.35)]"
+      className="site-navbar sticky top-0 z-40 border-b border-white/10 bg-ink-950/95 shadow-[0_10px_30px_rgba(0,0,0,.35)] backdrop-blur-lg"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-3">
@@ -85,6 +86,7 @@ export default function Navbar({
           </a>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LanguageToggle />
             <button
               type="button"
@@ -100,7 +102,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="relative inline-flex items-center gap-2 rounded-full border border-saffron/70 bg-saffron px-3.5 py-2.5 text-xs font-semibold text-ink-950 transition hover:bg-[#ffb84d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron active:scale-[.98]"
+              className="relative inline-flex items-center gap-2 rounded-full border border-saffron/70 bg-saffron px-3.5 py-2.5 text-xs font-semibold text-ink-950 transition hover:bg-saffron/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron active:scale-[.98]"
               aria-label={t('a11y.openCart', { count: itemCount })}
             >
               <ShoppingBag className="size-4" aria-hidden="true" />

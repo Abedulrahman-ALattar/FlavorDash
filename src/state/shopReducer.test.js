@@ -65,6 +65,23 @@ describe('shopReducer cart', () => {
     ])
   })
 
+  it('keeps customized lines separate from plain lines', () => {
+    let state = shopReducer(baseState(), {
+      type: 'ADD_ITEM',
+      dishId: 'ember-double',
+    })
+    state = shopReducer(state, {
+      type: 'ADD_ITEM',
+      dishId: 'ember-double',
+      options: { size: 'large', extras: ['avocado'] },
+    })
+    expect(state.cart).toHaveLength(2)
+    expect(state.cart[1]).toMatchObject({
+      options: { size: 'large', extras: ['avocado'] },
+    })
+    expect(state.cart[1].lineId).toContain('large--avocado')
+  })
+
   it('merges notes case-insensitively after normalizing whitespace', () => {
     let state = shopReducer(baseState(), {
       type: 'ADD_ITEM',

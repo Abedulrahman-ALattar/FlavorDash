@@ -13,6 +13,7 @@ import { useLocale } from '../i18n/locale-context'
 import { useShop } from '../state/shop-context'
 import { createOrderRef, formatCurrency } from '../utils/format'
 import { isValidPhone } from '../utils/validation'
+import CustomizationSummary from './CustomizationSummary'
 import EmptyState from './EmptyState'
 import ModalShell from './ModalShell'
 import ModeToggle from './ModeToggle'
@@ -114,6 +115,7 @@ export default function CheckoutModal({
       dishId: line.dishId,
       qty: line.qty,
       note: line.note,
+      options: line.options,
       unitPrice: line.price,
     }))
     const totalsSnapshot = { ...totals }
@@ -252,6 +254,7 @@ export default function CheckoutModal({
             </p>
 
             <OrderStatusTimeline
+              key={success.order.ref}
               mode={success.order.mode}
               order={success.order}
               onReorder={handleReorder}
@@ -418,6 +421,10 @@ export default function CheckoutModal({
                           <p className="text-xs font-medium leading-5 text-cream">
                             {line.dish.name[locale]}
                           </p>
+                          <CustomizationSummary
+                            options={line.options}
+                            className="text-[11px] font-semibold leading-4 text-saffron"
+                          />
                           {line.note ? (
                             <p className="text-[11px] leading-4 text-smoke/85">
                               {line.note}

@@ -13,12 +13,13 @@ import Money from './components/Money'
 import Navbar from './components/Navbar'
 import OrdersDrawer from './components/OrdersDrawer'
 import Toast from './components/Toast'
-import { dishes } from './data/menuData'
+import { dishes, dishesById } from './data/menuData'
 import useHotkeys from './hooks/useHotkeys'
 import { useLocale } from './i18n/locale-context'
 import LocaleProvider from './i18n/LocaleProvider'
 import { useShop } from './state/shop-context'
 import ShopProvider from './state/ShopProvider'
+import ThemeProvider from './state/ThemeProvider'
 import { formatCurrency } from './utils/format'
 import { FREE_DELIVERY_THRESHOLD } from './utils/pricing'
 import { filterDishes, sortDishes } from './utils/search'
@@ -55,8 +56,8 @@ function TrustStrip() {
 }
 
 function ShopApp() {
-  const { t } = useLocale()
-  const { itemCount, totals, favorites } = useShop()
+  const { locale, t } = useLocale()
+  const { itemCount, totals, favorites, addItem } = useShop()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [sort, setSort] = useState('featured')
@@ -155,6 +156,14 @@ function ShopApp() {
     setCartOpen(true)
   }, [dismissToast])
 
+  const orderSignature = useCallback(() => {
+    const signature = dishesById['ember-double']
+    if (!signature) return
+    addItem(signature.id)
+    showToast(t('toast.added', { name: signature.name[locale] }))
+    openCart()
+  }, [addItem, locale, openCart, showToast, t])
+
   const openOrders = useCallback(() => {
     dismissToast()
     setBuildNotesOpen(false)
@@ -252,7 +261,11 @@ function ShopApp() {
       />
 
       <main>
-        <Hero onBrowse={browseMenu} onSignature={showSignatures} />
+        <Hero
+          onBrowse={browseMenu}
+          onSignature={showSignatures}
+          onOrderSignature={orderSignature}
+        />
         <TrustStrip />
 
         <section
@@ -371,9 +384,11 @@ function ShopApp() {
 export default function App() {
   return (
     <LocaleProvider>
-      <ShopProvider>
-        <ShopApp />
-      </ShopProvider>
+      <ThemeProvider>
+        <ShopProvider>
+          <ShopApp />
+        </ShopProvider>
+      </ThemeProvider>
     </LocaleProvider>
   )
 }

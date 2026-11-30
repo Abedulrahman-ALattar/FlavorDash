@@ -18,7 +18,10 @@ export function normalizeText(value) {
 
 function searchTextFor(dish) {
   const tagText = (dish.tags ?? [])
-    .map((tag) => `${tagLabels[tag]?.en ?? ''} ${tagLabels[tag]?.ar ?? ''}`)
+    .map(
+      (tag) =>
+        `${tagLabels[tag]?.en ?? ''} ${tagLabels[tag]?.ar ?? ''} ${String(tag).replace(/[-_]/g, ' ')}`,
+    )
     .join(' ')
   const dietText = (dish.diet ?? [])
     .map((diet) => `${dietLabels[diet]?.en ?? ''} ${dietLabels[diet]?.ar ?? ''}`)

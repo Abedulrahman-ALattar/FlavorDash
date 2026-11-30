@@ -6,6 +6,13 @@
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0a08" />
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem('flavordash:v1:theme')) === 'light') {
+          document.documentElement.dataset.theme = 'light'
+        }
+      } catch {}
+    </script>
     <meta
       name="description"
       content="FlavorDash — an after-hours kitchen serving slow-fired classics, late-night cravings and custom plates. A bilingual English/Arabic portfolio demo."

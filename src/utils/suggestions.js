@@ -10,7 +10,9 @@ const SKIP = Number.NEGATIVE_INFINITY
 
 const SCORERS = {
   'late-night': (dish) => {
-    if (dish.category !== 'mains' || dish.prep > 20) return SKIP
+    if (!['burgers', 'mains'].includes(dish.category) || dish.prep > 20) {
+      return SKIP
+    }
     let score = dish.kcal
     if (hasTag(dish, 'best-seller')) score += 120
     if (hasTag(dish, 'signature')) score += 60

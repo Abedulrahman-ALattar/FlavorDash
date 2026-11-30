@@ -61,6 +61,11 @@ describe('filterDishes', () => {
     expect(desserts.every((dish) => dish.category === 'desserts')).toBe(true)
   })
 
+  it('filters the split burger and drink categories', () => {
+    expect(filterDishes(dishes, { category: 'burgers' })).toHaveLength(3)
+    expect(filterDishes(dishes, { category: 'drinks' })).toHaveLength(2)
+  })
+
   it('filters by dietary tags', () => {
     const vegan = filterDishes(dishes, { diets: ['vegan'] })
     expect(vegan.length).toBeGreaterThan(0)
@@ -140,7 +145,11 @@ describe('countByCategory', () => {
   it('counts each category and the total', () => {
     const counts = countByCategory(dishes)
     expect(counts.all).toBe(dishes.length)
-    expect(counts.mains + counts.sides + counts.desserts).toBe(dishes.length)
+    expect(
+      counts.burgers + counts.mains + counts.sides + counts.drinks + counts.desserts,
+    ).toBe(dishes.length)
+    expect(counts.burgers).toBe(3)
+    expect(counts.drinks).toBe(2)
     expect(counts.desserts).toBe(4)
   })
 })

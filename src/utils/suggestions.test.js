@@ -14,7 +14,8 @@ describe('suggestMeals', () => {
   it('matches the promise of each mode', () => {
     expect(
       suggestMeals(dishes, 'late-night').every(
-        (dish) => dish.category === 'mains' && dish.prep <= 20,
+        (dish) =>
+          ['burgers', 'mains'].includes(dish.category) && dish.prep <= 20,
       ),
     ).toBe(true)
     expect(suggestMeals(dishes, 'spicy').every((dish) => dish.spicy >= 2)).toBe(

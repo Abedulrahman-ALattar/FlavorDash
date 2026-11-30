@@ -9,6 +9,7 @@ import { dishesById } from '../data/menuData'
 import { useLocale } from '../i18n/locale-context'
 import { useShop } from '../state/shop-context'
 import { formatDate } from '../utils/format'
+import CustomizationSummary from './CustomizationSummary'
 import EmptyState from './EmptyState'
 import ModalShell from './ModalShell'
 import Money from './Money'
@@ -65,6 +66,10 @@ function OrderCard({ order, onReorder }) {
               </span>
               <span className="min-w-0 flex-1 text-cream/85">
                 {dish.name[locale]}
+                <CustomizationSummary
+                  options={item.options}
+                  className="block text-[11px] font-semibold leading-4 text-saffron"
+                />
                 {item.note ? (
                   <span className="block text-[11px] leading-4 text-smoke/85">
                     {item.note}

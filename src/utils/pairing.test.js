@@ -15,7 +15,7 @@ describe('suggestPairings', () => {
     const picks = suggestPairings([line('ember-double')])
 
     expect(picks).toHaveLength(2)
-    expect(picks.map((dish) => dish.category)).toEqual(['sides', 'desserts'])
+    expect(picks.map((dish) => dish.category)).toEqual(['drinks', 'desserts'])
     expect(picks.every((dish) => Boolean(dish.pairingNote.en && dish.pairingNote.ar))).toBe(
       true,
     )

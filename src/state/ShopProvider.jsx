@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { dishesById } from '../data/menuData'
 import { findPromo } from '../data/promos'
+import { normalizeOptions, unitPriceFor } from '../utils/customization'
 import { calculateTotals } from '../utils/pricing'
 import { readStorage, writeStorage } from '../utils/storage'
 import { ShopContext } from './shop-context'
@@ -31,13 +32,17 @@ function sanitizeCart(rawCart) {
     if (!qty) continue
 
     const note = normalizeNote(rawLine.note)
-    const lineId = lineIdFor(rawLine.dishId, note)
+    const options = normalizeOptions(rawLine.options ?? {
+      size: rawLine.size,
+      extras: rawLine.extras,
+    })
+    const lineId = lineIdFor(rawLine.dishId, note, options)
     const existing = lines.find((line) => line.lineId === lineId)
 
     if (existing) {
       existing.qty = Math.min(MAX_QTY, existing.qty + qty)
     } else {
-      lines.push({ lineId, dishId: rawLine.dishId, qty, note })
+      lines.push({ lineId, dishId: rawLine.dishId, qty, note, options })
     }
   }
 
@@ -62,13 +67,20 @@ function sanitizeOrder(rawOrder) {
         ? rawOrder.createdAt
         : new Date().toISOString(),
     mode: rawOrder.mode === 'pickup' ? 'pickup' : 'delivery',
-    items: items.map((item) => ({
-      dishId: item.dishId,
-      qty: Math.min(MAX_QTY, Math.max(1, Math.floor(Number(item.qty) || 1))),
-      note: normalizeNote(item.note),
-      unitPrice:
-        Number(item.unitPrice) || dishesById[item.dishId]?.price || 0,
-    })),
+    items: items.map((item) => {
+      const options = normalizeOptions(item.options ?? {
+        size: item.size,
+        extras: item.extras,
+      })
+      const dish = dishesById[item.dishId]
+      return {
+        dishId: item.dishId,
+        qty: Math.min(MAX_QTY, Math.max(1, Math.floor(Number(item.qty) || 1))),
+        note: normalizeNote(item.note),
+        options,
+        unitPrice: Number(item.unitPrice) || dish?.price || 0,
+      }
+    }),
     totals:
       rawOrder.totals && typeof rawOrder.totals === 'object'
         ? rawOrder.totals
@@ -110,7 +122,12 @@ export default function ShopProvider({ children }) {
       state.cart
         .map((line) => {
           const dish = dishesById[line.dishId]
-          return { ...line, dish, price: dish?.price ?? 0 }
+          return {
+            ...line,
+            dish,
+            options: normalizeOptions(line.options),
+            price: unitPriceFor(dish, line.options),
+          }
         })
         .filter((line) => line.dish),
     [state.cart],
@@ -126,8 +143,8 @@ export default function ShopProvider({ children }) {
     [state.cart],
   )
 
-  const addItem = useCallback((dishId, note = '', qty = 1) => {
-    dispatch({ type: 'ADD_ITEM', dishId, note, qty })
+  const addItem = useCallback((dishId, note = '', qty = 1, options = {}) => {
+    dispatch({ type: 'ADD_ITEM', dishId, note, qty, options })
   }, [])
 
   const setQty = useCallback((lineId, qty) => {

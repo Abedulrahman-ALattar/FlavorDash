@@ -1,3 +1,10 @@
+import {
+  lineIdFor as buildLineId,
+  normalizeOptions,
+  unitPriceFor,
+} from '../utils/customization'
+import { dishesById } from '../data/menuData'
+
 export const MAX_QTY = 20
 export const MAX_NOTE = 80
 export const MAX_ORDERS = 3
@@ -17,14 +24,19 @@ export function normalizeNote(note) {
     .slice(0, MAX_NOTE)
 }
 
-export function lineIdFor(dishId, note) {
-  const normalized = normalizeNote(note).toLowerCase()
-  return normalized ? `${dishId}::${normalized}` : dishId
+export function lineIdFor(dishId, note, options) {
+  return buildLineId(dishId, note, options)
 }
 
-function addLine(cart, dishId, note, qty) {
+function lineOptions(line) {
+  if (line?.options) return normalizeOptions(line.options)
+  return normalizeOptions({ size: line?.size, extras: line?.extras })
+}
+
+function addLine(cart, dishId, note, qty, options) {
   const normalizedNote = normalizeNote(note)
-  const lineId = lineIdFor(dishId, normalizedNote)
+  const normalizedOptions = normalizeOptions(options)
+  const lineId = buildLineId(dishId, normalizedNote, normalizedOptions)
   const amount = Math.max(1, Math.floor(Number(qty) || 1))
   const existing = cart.find((line) => line.lineId === lineId)
 
@@ -43,6 +55,7 @@ function addLine(cart, dishId, note, qty) {
       dishId,
       qty: Math.min(MAX_QTY, amount),
       note: normalizedNote,
+      options: normalizedOptions,
     },
   ]
 }
@@ -52,7 +65,13 @@ export function shopReducer(state, action) {
     case 'ADD_ITEM':
       return {
         ...state,
-        cart: addLine(state.cart, action.dishId, action.note, action.qty),
+        cart: addLine(
+          state.cart,
+          action.dishId,
+          action.note,
+          action.qty,
+          action.options,
+        ),
       }
 
     case 'SET_QTY': {
@@ -79,7 +98,8 @@ export function shopReducer(state, action) {
       if (!line) return state
 
       const note = normalizeNote(action.note)
-      const nextLineId = lineIdFor(line.dishId, note)
+      const options = lineOptions(line)
+      const nextLineId = buildLineId(line.dishId, note, options)
 
       if (nextLineId === line.lineId) {
         return {
@@ -114,7 +134,7 @@ export function shopReducer(state, action) {
         ...state,
         cart: state.cart.map((item) =>
           item.lineId === line.lineId
-            ? { ...item, lineId: nextLineId, note }
+            ? { ...item, lineId: nextLineId, note, options }
             : item,
         ),
       }
@@ -163,7 +183,13 @@ export function shopReducer(state, action) {
       const items = Array.isArray(action.items) ? action.items : []
       const cart = items.reduce(
         (current, item) =>
-          addLine(current, item.dishId, item.note, item.qty),
+          addLine(
+            current,
+            item.dishId,
+            item.note,
+            item.qty,
+            item.options ?? { size: item.size, extras: item.extras },
+          ),
         state.cart,
       )
       return { ...state, cart }
@@ -172,4 +198,8 @@ export function shopReducer(state, action) {
     default:
       return state
   }
+}
+
+export function unitPrice(line) {
+  return unitPriceFor(dishesById[line.dishId], lineOptions(line))
 }
