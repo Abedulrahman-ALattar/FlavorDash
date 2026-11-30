@@ -108,7 +108,7 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
       <div className="relative overflow-hidden">
         <button
           type="button"
-          onClick={() => onOpenDish(dish)}
+          onClick={() => onOpenDetails(dish)}
           aria-label={t('quickView.open', { name })}
           className="block w-full cursor-pointer text-start"
         >

@@ -4,6 +4,7 @@ import BuildNotesModal from './components/BuildNotesModal'
 import CartDrawer from './components/CartDrawer'
 import CheckoutModal from './components/CheckoutModal'
 import DishQuickView from './components/DishQuickView'
+import DishDetailsModal from './components/DishDetailsModal'
 import FilterBar from './components/FilterBar'
 import Footer from './components/Footer'
 import Hero from './components/Hero'
@@ -67,6 +68,7 @@ function ShopApp() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [ordersOpen, setOrdersOpen] = useState(false)
   const [quickViewDish, setQuickViewDish] = useState(null)
+  const [detailsDish, setDetailsDish] = useState(null)
   const [buildNotesOpen, setBuildNotesOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
@@ -74,8 +76,9 @@ function ShopApp() {
   const toastId = useRef(0)
 
   const quickViewOpen = Boolean(quickViewDish)
+  const detailsDishOpen = Boolean(detailsDish)
   const overlayOpen =
-    cartOpen || checkoutOpen || ordersOpen || quickViewOpen || buildNotesOpen
+    cartOpen || checkoutOpen || ordersOpen || quickViewOpen || detailsDishOpen || buildNotesOpen
 
   useEffect(() => {
     const handleScroll = () => setShowBackToTop(window.scrollY > 520)
@@ -100,6 +103,7 @@ function ShopApp() {
     setCheckoutOpen(false)
     setOrdersOpen(false)
     setQuickViewDish(null)
+    setDetailsDish(null)
     setBuildNotesOpen(false)
   }, [])
 
@@ -135,6 +139,16 @@ function ShopApp() {
       dismissToast()
       setBuildNotesOpen(false)
       setQuickViewDish(dish)
+    },
+    [dismissToast],
+  )
+
+  const openDetailsModal = useCallback(
+    (dish) => {
+      dismissToast()
+      setBuildNotesOpen(false)
+      setQuickViewDish(null)
+      setDetailsDish(dish)
     },
     [dismissToast],
   )
@@ -293,6 +307,7 @@ function ShopApp() {
             onReset={resetMenu}
             showToast={showToast}
             onOpenDish={openQuickView}
+            onOpenDetails={openDetailsModal}
           />
         </section>
       </main>
@@ -331,11 +346,28 @@ function ShopApp() {
         showToast={showToast}
       />
 
-      <DishQuickView
+      {!detailsDish && <DishQuickView
         key={quickViewDish?.id ?? 'closed'}
         dish={quickViewDish}
         onClose={() => setQuickViewDish(null)}
         showToast={showToast}
+      />}
+
+      <DishDetailsModal
+        key={detailsDish?.id ?? 'closed'}
+        dish={detailsDish}
+        onClose={() => setDetailsDish(null)}
+        onAddToCart={(dishId, note, qty, options) => {
+          addItem(dishId, note, qty, options)
+          setDetailsDish(null)
+        }}
+      />
+
+      <DishDetailsModal
+        key={quickViewDish?.id ?? 'closed'}
+        dish={quickViewDish}
+        onClose={() => setQuickViewDish(null)}
+        onAddToCart={() => {}}
       />
 
       <BuildNotesModal
