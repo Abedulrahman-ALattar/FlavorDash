@@ -18,7 +18,7 @@ import EmptyState from './EmptyState'
 import ModalShell from './ModalShell'
 import ModeToggle from './ModeToggle'
 import Money from './Money'
-import OrderStatusTimeline from './OrderStatusTimeline'
+import LiveOrderStatusTracker from './LiveOrderStatusTracker'
 import PriceBreakdown from './PriceBreakdown'
 
 const EMPTY_FORM = { name: '', phone: '', address: '', note: '' }
@@ -253,7 +253,7 @@ export default function CheckoutModal({
                 : t('checkout.successDeliveryNote')}
             </p>
 
-            <OrderStatusTimeline
+            <LiveOrderStatusTracker
               key={success.order.ref}
               mode={success.order.mode}
               order={success.order}
