@@ -92,7 +92,16 @@ export default function PromoCode({ showToast }) {
           {t(`promo.${error}`)}
         </p>
       ) : (
-        <p className="mt-2 text-[11px] text-smoke/85">{t('promo.hint')}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-smoke/85">
+          <span>{t('promo.hint')}</span>
+          <button
+            type="button"
+            onClick={() => setCode('WELCOME20')}
+            className="rounded-full border border-saffron/30 bg-saffron/10 px-2 py-0.5 font-semibold text-saffron transition hover:bg-saffron/20"
+          >
+            WELCOME20 · 20%
+          </button>
+        </div>
       )}
     </form>
   )

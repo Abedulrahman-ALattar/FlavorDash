@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUp, Clock, Flame, ShoppingBag, Truck } from 'lucide-react'
 import BuildNotesModal from './components/BuildNotesModal'
 import CartDrawer from './components/CartDrawer'
+import CategoryBar from './components/CategoryBar'
 import CheckoutModal from './components/CheckoutModal'
 import DishQuickView from './components/DishQuickView'
 import DishDetailsModal from './components/DishDetailsModal'
@@ -14,6 +15,7 @@ import Money from './components/Money'
 import Navbar from './components/Navbar'
 import OrdersDrawer from './components/OrdersDrawer'
 import Toast from './components/Toast'
+import TrackOrderModal from './components/TrackOrderModal'
 import { dishes, dishesById } from './data/menuData'
 import useHotkeys from './hooks/useHotkeys'
 import { useLocale } from './i18n/locale-context'
@@ -67,6 +69,7 @@ function ShopApp() {
   const [cartOpen, setCartOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [ordersOpen, setOrdersOpen] = useState(false)
+  const [trackOpen, setTrackOpen] = useState(false)
   const [quickViewDish, setQuickViewDish] = useState(null)
   const [detailsDish, setDetailsDish] = useState(null)
   const [buildNotesOpen, setBuildNotesOpen] = useState(false)
@@ -78,7 +81,13 @@ function ShopApp() {
   const quickViewOpen = Boolean(quickViewDish)
   const detailsDishOpen = Boolean(detailsDish)
   const overlayOpen =
-    cartOpen || checkoutOpen || ordersOpen || quickViewOpen || detailsDishOpen || buildNotesOpen
+    cartOpen ||
+    checkoutOpen ||
+    ordersOpen ||
+    trackOpen ||
+    quickViewOpen ||
+    detailsDishOpen ||
+    buildNotesOpen
 
   useEffect(() => {
     const handleScroll = () => setShowBackToTop(window.scrollY > 520)
@@ -102,6 +111,7 @@ function ShopApp() {
     setCartOpen(false)
     setCheckoutOpen(false)
     setOrdersOpen(false)
+    setTrackOpen(false)
     setQuickViewDish(null)
     setDetailsDish(null)
     setBuildNotesOpen(false)
@@ -122,6 +132,7 @@ function ShopApp() {
   const resetMenu = useCallback(() => {
     setQuery('')
     setCategory('all')
+    setSort('featured')
     setDiets([])
     setSavedOnly(false)
   }, [])
@@ -159,6 +170,7 @@ function ShopApp() {
     setCartOpen(false)
     setCheckoutOpen(false)
     setOrdersOpen(false)
+    setTrackOpen(false)
     setBuildNotesOpen(true)
   }, [dismissToast])
 
@@ -167,6 +179,7 @@ function ShopApp() {
     setBuildNotesOpen(false)
     setCheckoutOpen(false)
     setOrdersOpen(false)
+    setTrackOpen(false)
     setCartOpen(true)
   }, [dismissToast])
 
@@ -183,7 +196,17 @@ function ShopApp() {
     setBuildNotesOpen(false)
     setCartOpen(false)
     setCheckoutOpen(false)
+    setTrackOpen(false)
     setOrdersOpen(true)
+  }, [dismissToast])
+
+  const openTrackOrder = useCallback(() => {
+    dismissToast()
+    setBuildNotesOpen(false)
+    setCartOpen(false)
+    setCheckoutOpen(false)
+    setOrdersOpen(false)
+    setTrackOpen(true)
   }, [dismissToast])
 
   const openCheckout = useCallback(() => {
@@ -192,6 +215,7 @@ function ShopApp() {
     setBuildNotesOpen(false)
     setCartOpen(false)
     setOrdersOpen(false)
+    setTrackOpen(false)
     setCheckoutOpen(true)
   }, [dismissToast, itemCount])
 
@@ -209,24 +233,6 @@ function ShopApp() {
     }, 80)
   }, [closeOverlays])
 
-  const handleEscape = useCallback(() => {
-    if (buildNotesOpen) {
-      setBuildNotesOpen(false)
-      return
-    }
-    if (checkoutOpen) {
-      setCheckoutOpen(false)
-      return
-    }
-    if (cartOpen) {
-      setCartOpen(false)
-      return
-    }
-    if (ordersOpen) {
-      setOrdersOpen(false)
-    }
-  }, [buildNotesOpen, cartOpen, checkoutOpen, ordersOpen])
-
   const toggleCart = useCallback(() => {
     if (cartOpen) {
       setCartOpen(false)
@@ -236,10 +242,9 @@ function ShopApp() {
   }, [cartOpen, openCart])
 
   useHotkeys({
-    enabled: !quickViewOpen && !buildNotesOpen,
+    enabled: !overlayOpen,
     onSearch: focusSearch,
     onCart: toggleCart,
-    onEscape: handleEscape,
   })
 
   const filteredDishes = useMemo(
@@ -270,7 +275,8 @@ function ShopApp() {
         query={query}
         onQueryChange={setQuery}
         onOpenCart={openCart}
-        onOpenOrders={openOrders}
+        onTrackOrder={openTrackOrder}
+        onShowSignatures={showSignatures}
         searchRef={searchRef}
       />
 
@@ -290,7 +296,6 @@ function ShopApp() {
           <FilterBar
             query={query}
             category={category}
-            onCategory={setCategory}
             diets={diets}
             onToggleDiet={toggleDiet}
             savedOnly={savedOnly}
@@ -300,6 +305,7 @@ function ShopApp() {
             onSort={setSort}
             onReset={resetMenu}
           />
+          <CategoryBar category={category} onCategory={setCategory} />
           <MealSuggestions showToast={showToast} onOpenDish={openQuickView} />
           <MenuGrid
             dishes={filteredDishes}
@@ -315,6 +321,7 @@ function ShopApp() {
       <Footer
         onOpenCart={openCart}
         onOpenOrders={openOrders}
+        onTrackOrder={openTrackOrder}
         onOpenBuildNotes={openBuildNotes}
         onBackToTop={scrollToTop}
       />
@@ -346,6 +353,15 @@ function ShopApp() {
         showToast={showToast}
       />
 
+      <TrackOrderModal
+        open={trackOpen}
+        onClose={() => setTrackOpen(false)}
+        onViewOrders={openOrders}
+        onBrowse={browseMenu}
+        onReorderDone={openCart}
+        showToast={showToast}
+      />
+
       {!detailsDish && <DishQuickView
         key={quickViewDish?.id ?? 'closed'}
         dish={quickViewDish}
@@ -359,15 +375,17 @@ function ShopApp() {
         onClose={() => setDetailsDish(null)}
         onAddToCart={(dishId, note, qty, options) => {
           addItem(dishId, note, qty, options)
+          const customized =
+            note.trim() ||
+            options?.size !== 'regular' ||
+            (options?.extras?.length ?? 0) > 0
+          showToast(
+            t(customized ? 'toast.customizedAdded' : 'toast.added', {
+              name: detailsDish?.name[locale],
+            }),
+          )
           setDetailsDish(null)
         }}
-      />
-
-      <DishDetailsModal
-        key={quickViewDish?.id ?? 'closed'}
-        dish={quickViewDish}
-        onClose={() => setQuickViewDish(null)}
-        onAddToCart={() => {}}
       />
 
       <BuildNotesModal

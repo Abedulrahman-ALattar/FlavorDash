@@ -1,4 +1,5 @@
 export const PROMOS = {
+  WELCOME20: { code: 'WELCOME20', type: 'percent', value: 20 },
   DASH10: { code: 'DASH10', type: 'percent', value: 10 },
   FREESHIP: { code: 'FREESHIP', type: 'shipping', value: 0 },
 }

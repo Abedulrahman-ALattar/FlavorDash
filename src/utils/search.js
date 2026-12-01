@@ -64,9 +64,11 @@ export function filterDishes(
 
   if (diets.length > 0) {
     result = result.filter((dish) =>
-      diets.every((filter) =>
-        filter === 'spicy' ? dish.spicy > 0 : dish.diet.includes(filter),
-      ),
+      diets.every((filter) => {
+        if (filter === 'spicy') return dish.spicy > 0
+        if (filter === 'chef-pick') return dish.tags.includes('signature')
+        return dish.diet.includes(filter)
+      }),
     )
   }
 
@@ -84,6 +86,13 @@ export function sortDishes(dishes, sort = 'featured') {
     case 'price-desc':
       return items.sort(
         (a, b) => b.price - a.price || a.name.en.localeCompare(b.name.en),
+      )
+    case 'rating-desc':
+      return items.sort(
+        (a, b) =>
+          (b.rating ?? 0) - (a.rating ?? 0) ||
+          (a.price ?? 0) - (b.price ?? 0) ||
+          a.name.en.localeCompare(b.name.en),
       )
     case 'prep-asc':
       return items.sort(

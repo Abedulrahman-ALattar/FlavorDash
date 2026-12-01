@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import FoodArt from './FoodArt'
 
 function photoUrl(photo, width, quality) {
   return `https://images.unsplash.com/photo-${photo}?auto=format&fit=crop&q=${quality}&w=${width}`
@@ -7,6 +8,8 @@ function photoUrl(photo, width, quality) {
 export default function FoodPhoto({
   photo,
   alt,
+  motif,
+  palette,
   className = '',
   priority = false,
 }) {
@@ -26,7 +29,6 @@ export default function FoodPhoto({
   }, [])
 
   const showOnline = photo && !failedPhoto && isOnline
-  const showOffline = !isOnline
 
   return (
     <div className={`food-photo ${className}`}>
@@ -39,23 +41,28 @@ export default function FoodPhoto({
             1000,
             quality,
           )} 1000w, ${photoUrl(photo, 1600, quality)} 1600w`}
-          sizes={priority ? '(max-width: 1024px) 100vw, 50vw' : '(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw'}
+          sizes={
+            priority
+              ? '(max-width: 1024px) 100vw, 50vw'
+              : '(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw'
+          }
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           onError={() => setFailedPhoto(photo)}
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+          className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-      ) : showOffline ? (
-        <div className="absolute inset-0 flex items-center justify-center text-center text-smoke/60">
-          <div className="bg-ink-950/80 rounded-md p-4">
-            <p className="text-[10px]">
-              No internet connection<br/>Images may not load
-            </p>
-          </div>
+      ) : (
+        <div className="absolute inset-0">
+          <FoodArt
+            motif={motif}
+            palette={palette}
+            label={alt}
+            className="size-full"
+          />
         </div>
-      ) : null}
+      )}
     </div>
   )
 }

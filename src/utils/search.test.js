@@ -78,6 +78,21 @@ describe('filterDishes', () => {
     expect(spicy.every((dish) => dish.spicy > 0)).toBe(true)
   })
 
+  it('filters chef picks and combines them with other filters', () => {
+    const picks = filterDishes(dishes, { diets: ['chef-pick'] })
+    expect(picks.length).toBeGreaterThan(0)
+    expect(picks.every((dish) => dish.tags.includes('signature'))).toBe(true)
+
+    const spicyPicks = filterDishes(dishes, {
+      diets: ['chef-pick', 'spicy'],
+    })
+    expect(
+      spicyPicks.every(
+        (dish) => dish.tags.includes('signature') && dish.spicy > 0,
+      ),
+    ).toBe(true)
+  })
+
   it('combines saved dishes with search', () => {
     const result = filterDishes(dishes, {
       favorites: ['ember-double', 'dark-chocolate-tart'],
@@ -115,6 +130,14 @@ describe('sortDishes', () => {
   it('sorts by fastest prep first', () => {
     const preps = sortDishes(dishes, 'prep-asc').map((dish) => dish.prep)
     expect(preps).toEqual([...preps].sort((a, b) => a - b))
+  })
+
+  it('sorts top-rated dishes first', () => {
+    const ratings = sortDishes(dishes, 'rating-desc').map(
+      (dish) => dish.rating,
+    )
+    expect(ratings).toEqual([...ratings].sort((a, b) => b - a))
+    expect(ratings[0]).toBe(4.9)
   })
 
   it('uses stable tie-breakers and falls back to featured', () => {

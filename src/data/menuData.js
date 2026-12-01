@@ -18,13 +18,15 @@ export const dietLabels = {
   vegan: { en: 'Vegan', ar: 'نباتي صرف' },
   'gluten-free': { en: 'Gluten-Free', ar: 'خالٍ من الغلوتين' },
   spicy: { en: 'Spicy', ar: 'حار' },
+  'chef-pick': { en: "Chef's Pick", ar: 'اختيار الشيف' },
 }
 
 export const quickFilters = [
+  { id: 'chef-pick', icon: 'sparkles' },
+  { id: 'spicy', icon: 'flame' },
   { id: 'vegetarian', icon: 'leaf' },
   { id: 'vegan', icon: 'sprout' },
   { id: 'gluten-free', icon: 'wheat' },
-  { id: 'spicy', icon: 'flame' },
 ]
 
 export const sortOptions = [
@@ -37,6 +39,7 @@ export const sortOptions = [
     id: 'price-desc',
     label: { en: 'Price: High to Low', ar: 'السعر: من الأعلى للأقل' },
   },
+  { id: 'rating-desc', label: { en: 'Top Rated', ar: 'الأعلى تقييماً' } },
   { id: 'prep-asc', label: { en: 'Fastest Prep', ar: 'الأسرع تحضيراً' } },
 ]
 
@@ -52,7 +55,7 @@ export const extraOptions = [
   { id: 'chili-crisp', label: { en: 'Chili crisp', ar: 'زيت فلفل مقرمش' }, delta: 1 },
 ]
 
-export const dishes = [
+const menuDishes = [
   {
     id: 'ember-double',
     category: 'burgers',
@@ -378,5 +381,31 @@ export const dishes = [
     photo: '1541783245831-57d6fb0926d3',
   },
 ]
+
+const ratings = {
+  'ember-double': 4.9,
+  'midnight-smash': 4.7,
+  'harissa-chicken': 4.6,
+  'blackened-ribeye': 4.9,
+  'smoked-brisket': 4.8,
+  'charred-miso-pasta': 4.5,
+  'firebird-tacos': 4.8,
+  'ember-fries': 4.9,
+  'charred-corn': 4.6,
+  'buttermilk-wings': 4.8,
+  'little-gem-salad': 4.4,
+  'pomegranate-spritz': 4.7,
+  'maple-cold-brew': 4.6,
+  'charred-broccolini': 4.5,
+  'basque-cheesecake': 4.9,
+  'dark-chocolate-tart': 4.8,
+  'pistachio-semifreddo': 4.6,
+  'sticky-date-pudding': 4.9,
+}
+
+export const dishes = menuDishes.map((dish) => ({
+  ...dish,
+  rating: ratings[dish.id] ?? 4.5,
+}))
 
 export const dishesById = Object.fromEntries(dishes.map((dish) => [dish.id, dish]))

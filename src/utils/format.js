@@ -6,7 +6,8 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 const ORDER_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 
 export function formatCurrency(value) {
-  return currencyFormatter.format(Number(value) || 0)
+  // Isolate the LTR currency value inside RTL sentences.
+  return `\u2066${currencyFormatter.format(Number(value) || 0)}\u2069`
 }
 
 export function formatNumber(value, locale = 'en') {

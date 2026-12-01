@@ -3,21 +3,80 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/flavordash-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0a08" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="FlavorDash" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
     <script>
       try {
         if (JSON.parse(localStorage.getItem('flavordash:v1:theme')) === 'light') {
           document.documentElement.dataset.theme = 'light'
         }
+        if (JSON.parse(localStorage.getItem('flavordash:v1:locale')) === 'ar') {
+          document.documentElement.lang = 'ar'
+          document.documentElement.dir = 'rtl'
+        }
       } catch {}
     </script>
+
+    <title>FlavorDash — After-Hours Kitchen &amp; Late-Night Delivery</title>
     <meta
       name="description"
-      content="FlavorDash — an after-hours kitchen serving slow-fired classics, late-night cravings and custom plates. A bilingual English/Arabic portfolio demo."
+      content="FlavorDash is a bilingual after-hours bistro demo serving smash burgers, slow-fired mains, late-night desserts and custom plates. Browse the menu, customise a dish and check out in English or Arabic."
     />
-    <title>FlavorDash — A kitchen that never sleeps</title>
+    <meta
+      name="keywords"
+      content="FlavorDash, late-night food, after-hours kitchen, smash burgers, bilingual restaurant, Arabic menu, food delivery demo"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FlavorDash" />
+    <meta
+      property="og:title"
+      content="FlavorDash — After-Hours Kitchen &amp; Late-Night Delivery"
+    />
+    <meta
+      property="og:description"
+      content="Slow-fired classics and late-night cravings, plated with intent. Explore a bilingual English/Arabic menu, customise your dish and order in a demo checkout."
+    />
+    <meta property="og:image" content="/flavordash-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FlavorDash — a kitchen that never sleeps" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="FlavorDash — After-Hours Kitchen &amp; Late-Night Delivery"
+    />
+    <meta
+      name="twitter:description"
+      content="A bilingual English/Arabic after-hours kitchen demo. Explore the menu, customise a plate and check out."
+    />
+    <meta name="twitter:image" content="/flavordash-preview.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "FlavorDash",
+        "description": "An after-hours kitchen serving slow-fired classics, late-night cravings and custom plates.",
+        "servesCuisine": ["Burgers", "American", "Late-night"],
+        "priceRange": "$$",
+        "image": "/flavordash-preview.png",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "14 Ember Lane"
+        },
+        "openingHours": "Tu-Su 17:00-01:00"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

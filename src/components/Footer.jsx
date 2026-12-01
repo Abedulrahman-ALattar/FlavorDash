@@ -1,4 +1,12 @@
-import { ArrowUp, Clock, Code2, MapPin, Receipt, ShoppingBag } from 'lucide-react'
+import {
+  ArrowUp,
+  Clock,
+  Code2,
+  MapPin,
+  Receipt,
+  ShoppingBag,
+  Truck,
+} from 'lucide-react'
 import { useLocale } from '../i18n/locale-context'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -17,6 +25,7 @@ function Shortcut({ keys, label }) {
 export default function Footer({
   onOpenCart,
   onOpenOrders,
+  onTrackOrder,
   onOpenBuildNotes,
   onBackToTop,
 }) {
@@ -57,6 +66,14 @@ export default function Footer({
         </div>
 
         <div className="flex flex-col items-stretch gap-2 md:items-end">
+          <button
+            type="button"
+            onClick={onTrackOrder}
+            className="btn-secondary px-4 py-2 text-xs"
+          >
+            <Truck className="size-3.5" aria-hidden="true" />
+            {t('nav.trackOrder')}
+          </button>
           <button
             type="button"
             onClick={onOpenOrders}

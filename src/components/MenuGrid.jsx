@@ -10,6 +10,7 @@ export default function MenuGrid({
   onReset,
   showToast,
   onOpenDish,
+  onOpenDetails,
 }) {
   const { t } = useLocale()
   const { favorites } = useShop()
@@ -23,7 +24,7 @@ export default function MenuGrid({
           savedEmpty ? t('menu.emptySavedTitle') : t('menu.emptyTitle')
         }
         hint={savedEmpty ? t('menu.emptySavedHint') : t('menu.emptyHint')}
-        actionLabel={t('menu.emptyReset')}
+        actionLabel={t('menu.clearFilters')}
         onAction={onReset}
         className="surface-card"
       />
@@ -39,6 +40,7 @@ export default function MenuGrid({
           index={index}
           showToast={showToast}
           onOpenDish={onOpenDish}
+          onOpenDetails={onOpenDetails}
         />
       ))}
     </div>

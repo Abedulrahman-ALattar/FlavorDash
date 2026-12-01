@@ -27,8 +27,10 @@ export default function QuantityStepper({
         <Minus className="size-3.5" aria-hidden="true" />
       </button>
       <span
-        className="min-w-7 text-center text-xs font-semibold tabular-nums text-cream"
+        key={qty}
+        className="badge-pop min-w-7 text-center text-xs font-semibold tabular-nums text-cream"
         aria-label={t('a11y.quantity')}
+        aria-live="polite"
       >
         {qty}
       </span>

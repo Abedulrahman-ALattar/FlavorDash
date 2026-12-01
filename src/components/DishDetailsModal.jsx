@@ -6,10 +6,9 @@ import {
   sizeOptions,
 } from '../data/menuData'
 import { useLocale } from '../i18n/locale-context'
-import { MAX_NOTE } from '../state/shopReducer'
-import { useShop } from '../state/shop-context'
+import { MAX_NOTE, MAX_QTY } from '../state/shopReducer'
 import { unitPriceFor } from '../utils/customization'
-import { formatCurrency, formatNumber } from '../utils/format'
+import { formatNumber } from '../utils/format'
 import FoodPhoto from './FoodPhoto'
 import ModalShell from './ModalShell'
 import Money from './Money'
@@ -27,7 +26,6 @@ export default function DishDetailsModal({
   onAddToCart,
 }) {
   const { locale, t } = useLocale()
-  const { addItem } = useShop()
   const [note, setNote] = useState('')
   const [size, setSize] = useState('regular')
   const [extras, setExtras] = useState([])
@@ -52,7 +50,6 @@ export default function DishDetailsModal({
   }
 
   const handleAdd = () => {
-    addItem(dish.id, note, qty, options)
     onAddToCart(dish.id, note, qty, options)
     onClose()
   }
@@ -94,13 +91,13 @@ export default function DishDetailsModal({
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="label-xs text-saffron">{t('card.prep')}</p>
+                <p className="label-xs text-saffron">{t('dishDetails.prep')}</p>
                 <p className="mt-1 font-display text-lg text-cream">
                   {t('card.prep', { min: formatNumber(dish.prep, locale) })}
                 </p>
               </div>
               <div>
-                <p className="label-xs text-saffron">{t('card.kcal')}</p>
+                <p className="label-xs text-saffron">{t('dishDetails.kcal')}</p>
                 <p className="mt-1 font-display text-lg text-cream">
                   {t('card.kcal', { kcal: formatNumber(dish.kcal, locale) })}
                 </p>
@@ -174,10 +171,15 @@ export default function DishDetailsModal({
                       <span className="text-sm font-semibold">
                         {t(`options.size.${option.id}`)}
                       </span>
-                      <span className="text-[11px] tabular-nums text-smoke">
-                        {option.delta
-                          ? `+ ${formatCurrency(option.delta)}`
-                          : t('quickView.included')}
+                      <span className="inline-flex items-center gap-1 text-[11px] tabular-nums text-smoke">
+                        {option.delta ? (
+                          <>
+                            <span aria-hidden="true">+</span>
+                            <Money value={option.delta} />
+                          </>
+                        ) : (
+                          t('quickView.included')
+                        )}
                       </span>
                     </button>
                   )
@@ -214,8 +216,9 @@ export default function DishDetailsModal({
                         </span>
                         <span className="truncate">{t(`options.extra.${option.id}`)}</span>
                       </span>
-                      <span className="shrink-0 text-[11px] tabular-nums text-smoke">
-                        + {formatCurrency(option.delta)}
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-smoke">
+                        <span aria-hidden="true">+</span>
+                        <Money value={option.delta} />
                       </span>
                     </button>
                   )
@@ -224,7 +227,7 @@ export default function DishDetailsModal({
             </div>
 
             <div>
-              <p className="label-xs text-saffron">{t('dishNotes.note')} <span className="text-cream/60">({t('card.noteCount', { count: note.length })/80})</span></p>
+              <p className="label-xs text-saffron">{t('dishNotes.note')} <span className="text-cream/60">({t('card.noteCount', { count: note.length })})</span></p>
               <textarea
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
@@ -248,9 +251,10 @@ export default function DishDetailsModal({
                   onIncrease={() => setQty((current) => Math.min(MAX_QTY, current + 1))}
                   size="sm"
                 />
-                <p className="text-sm font-semibold tabular-nums text-saffron">
-                  {formatCurrency(unitPrice * qty)}
-                </p>
+                <Money
+                  value={unitPrice * qty}
+                  className="text-sm font-semibold text-saffron"
+                />
               </div>
             </div>
           </div>
@@ -262,7 +266,7 @@ export default function DishDetailsModal({
             onClick={handleAdd}
             className="btn-primary w-full justify-between px-5 py-3.5"
           >
-            <span>{t('dishDetails.addToCart', { price: formatCurrency(unitPrice * qty) })}</span>
+            <span>{t('dishDetails.addToCart')}</span>
             <Money value={unitPrice * qty} className="font-semibold" />
           </button>
         </footer>

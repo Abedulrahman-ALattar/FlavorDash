@@ -12,6 +12,11 @@ describe('findPromo', () => {
       code: 'FREESHIP',
       type: 'shipping',
     })
+    expect(findPromo('welcome20')).toMatchObject({
+      code: 'WELCOME20',
+      type: 'percent',
+      value: 20,
+    })
   })
 
   it('returns null for unknown or empty codes', () => {

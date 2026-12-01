@@ -223,11 +223,19 @@ export default function CheckoutModal({
               <div className="mt-4 flex items-center justify-center gap-4 border-t border-white/10 pt-3 text-[11px] text-smoke">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="size-3.5" aria-hidden="true" />
-                  {t('checkout.successEta')}:{' '}
                   <strong className="font-semibold text-cream">
-                    {success.order.mode === 'pickup'
-                      ? t('checkout.successPickupEta')
-                      : t('checkout.successDeliveryEta')}
+                    {t(
+                      success.order.mode === 'pickup'
+                        ? 'checkout.successPickupEta'
+                        : 'checkout.successDeliveryEta',
+                      {
+                        time: t(
+                          success.order.mode === 'pickup'
+                            ? 'checkout.etaPickup'
+                            : 'checkout.etaDelivery',
+                        ),
+                      },
+                    )}
                   </strong>
                 </span>
                 <span className="text-white/15">|</span>

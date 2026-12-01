@@ -199,10 +199,15 @@ export default function DishQuickView({ dish, onClose, showToast }) {
                       <span className="text-sm font-semibold">
                         {t(`options.size.${option.id}`)}
                       </span>
-                      <span className="text-[11px] tabular-nums text-smoke">
-                        {option.delta
-                          ? `+ ${formatCurrency(option.delta)}`
-                          : t('quickView.included')}
+                      <span className="inline-flex items-center gap-1 text-[11px] tabular-nums text-smoke">
+                        {option.delta ? (
+                          <>
+                            <span aria-hidden="true">+</span>
+                            <Money value={option.delta} />
+                          </>
+                        ) : (
+                          t('quickView.included')
+                        )}
                       </span>
                     </button>
                   )
@@ -239,8 +244,9 @@ export default function DishQuickView({ dish, onClose, showToast }) {
                         </span>
                         <span className="truncate">{t(`options.extra.${option.id}`)}</span>
                       </span>
-                      <span className="shrink-0 text-[11px] tabular-nums text-smoke">
-                        + {formatCurrency(option.delta)}
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-smoke">
+                        <span aria-hidden="true">+</span>
+                        <Money value={option.delta} />
                       </span>
                     </button>
                   )
@@ -305,9 +311,10 @@ export default function DishQuickView({ dish, onClose, showToast }) {
                   onIncrease={() => setQty((current) => Math.min(MAX_QTY, current + 1))}
                   size="sm"
                 />
-                <p className="text-sm font-semibold tabular-nums text-saffron">
-                  {formatCurrency(unitPrice * qty)}
-                </p>
+                <Money
+                  value={unitPrice * qty}
+                  className="text-sm font-semibold text-saffron"
+                />
               </div>
             </section>
           </div>

@@ -16,10 +16,20 @@ export default function LocaleProvider({ children }) {
   useEffect(() => {
     document.documentElement.lang = locale
     document.documentElement.dir = dir
-    document.title = translate(locale, 'meta.title')
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', translate(locale, 'meta.description'))
+    const title = translate(locale, 'meta.title')
+    const description = translate(locale, 'meta.description')
+    const setMeta = (selector, value) => {
+      document.querySelector(selector)?.setAttribute('content', value)
+    }
+
+    document.title = title
+    setMeta('meta[name="description"]', description)
+    setMeta('meta[property="og:title"]', title)
+    setMeta('meta[property="og:description"]', description)
+    setMeta('meta[property="og:locale"]', locale === 'ar' ? 'ar_AR' : 'en_US')
+    setMeta('meta[property="og:locale:alternate"]', locale === 'ar' ? 'en_US' : 'ar_AR')
+    setMeta('meta[name="twitter:title"]', title)
+    setMeta('meta[name="twitter:description"]', description)
     writeStorage(LOCALE_KEY, locale)
   }, [locale, dir])
 

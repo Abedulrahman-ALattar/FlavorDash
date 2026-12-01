@@ -7,6 +7,7 @@ import {
   Leaf,
   Plus,
   Sprout,
+  Star,
   WheatOff,
 } from 'lucide-react'
 import { dietLabels, tagLabels } from '../data/menuData'
@@ -25,13 +26,19 @@ const DIET_ICONS = {
   'gluten-free': WheatOff,
 }
 
-const TAG_DOT = {
-  signature: 'bg-saffron',
-  'best-seller': 'bg-ember',
-  new: 'bg-sage',
+const TAG_STYLES = {
+  signature: 'border-saffron/35 bg-saffron/15 text-saffron',
+  'best-seller': 'border-ember/35 bg-ember/15 text-ember',
+  new: 'border-sage/35 bg-sage/15 text-sage',
 }
 
-export default function MenuCard({ dish, index, showToast, onOpenDish }) {
+export default function MenuCard({
+  dish,
+  index,
+  showToast,
+  onOpenDish,
+  onOpenDetails,
+}) {
   const { locale, t } = useLocale()
   const { cart, favorites, toggleFavorite, addItem, setQty } = useShop()
   const [noteOpen, setNoteOpen] = useState(false)
@@ -40,13 +47,19 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
   const name = dish.name[locale]
   const tag = dish.tags[0]
   const isFavorite = favorites.includes(dish.id)
-  const cartLines = cart.filter((line) => {
-    if (line.dishId !== dish.id) return false
-    const options = normalizeOptions(line.options)
-    return options.size === 'regular' && options.extras.length === 0
-  })
-  const cartQty = cartLines.reduce((sum, line) => sum + line.qty, 0)
+  const dishLines = cart.filter((line) => line.dishId === dish.id)
+  const cartQty = dishLines.reduce((sum, line) => sum + line.qty, 0)
   const suggestions = t('notes.suggestions')
+
+  const defaultLine = (noteValue) =>
+    dishLines.find((line) => {
+      const options = normalizeOptions(line.options)
+      return (
+        options.size === 'regular' &&
+        options.extras.length === 0 &&
+        line.note === normalizeNote(noteValue)
+      )
+    })
 
   const applySuggestion = (suggestion) => {
     setNote((current) => {
@@ -73,14 +86,21 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
   }
 
   const handleDecrease = () => {
-    const currentNote = normalizeNote(note)
-    const line =
-      cartLines.find((item) => item.note === currentNote && item.qty > 0) ??
-      cartLines.at(-1)
+    const line = defaultLine(note) ?? dishLines.at(-1)
     if (line) setQty(line.lineId, line.qty - 1)
   }
 
   const handleIncrease = () => {
+    const currentNote = normalizeNote(note)
+    const line = currentNote
+      ? defaultLine(currentNote)
+      : (defaultLine('') ?? dishLines.at(-1))
+
+    if (line) {
+      setQty(line.lineId, line.qty + 1)
+      return
+    }
+
     addItem(dish.id, note)
     showToast(
       note.trim()
@@ -102,13 +122,13 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
 
   return (
     <article
-      className="card-in group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-ink-900/60 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_14px_40px_rgba(0,0,0,.28)]"
+      className="card-in group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-ink-900/60 transition duration-300 hover:-translate-y-1 hover:border-saffron/25 hover:shadow-[0_18px_50px_rgba(0,0,0,.32)]"
       style={{ '--delay': `${index * 45}ms` }}
     >
       <div className="relative overflow-hidden">
         <button
           type="button"
-          onClick={() => onOpenDetails(dish)}
+          onClick={() => (onOpenDetails ?? onOpenDish)?.(dish)}
           aria-label={t('quickView.open', { name })}
           className="block w-full cursor-pointer text-start"
         >
@@ -122,11 +142,11 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
         </button>
         <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
           {tag ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[11px] font-semibold text-cream backdrop-blur-sm">
-              <span
-                className={`size-1.5 rounded-full ${TAG_DOT[tag] ?? 'bg-saffron'}`}
-                aria-hidden="true"
-              />
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm ${
+                TAG_STYLES[tag] ?? TAG_STYLES.signature
+              }`}
+            >
               {tagLabels[tag]?.[locale] ?? tag}
             </span>
           ) : null}
@@ -161,7 +181,7 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
         <h3 className="font-display text-xl leading-tight text-cream">
           <button
             type="button"
-            onClick={() => onOpenDish(dish)}
+            onClick={() => (onOpenDetails ?? onOpenDish)?.(dish)}
             className="text-start transition hover:text-saffron"
           >
             {name}
@@ -175,6 +195,15 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
           <span className="inline-flex items-center gap-1 tabular-nums">
             <Clock className="size-3" aria-hidden="true" />
             {t('card.prep', { min: formatNumber(dish.prep, locale) })}
+          </span>
+          <span
+            className="inline-flex items-center gap-1 tabular-nums text-saffron"
+            aria-label={t('card.rating', {
+              rating: formatNumber(dish.rating, locale),
+            })}
+          >
+            <Star className="size-3 fill-saffron" aria-hidden="true" />
+            {formatNumber(dish.rating, locale)}
           </span>
           <span className="inline-flex items-center gap-1 tabular-nums">
             <Flame className="size-3" aria-hidden="true" />
@@ -264,7 +293,7 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <Money
             value={dish.price}
-            className="text-lg font-bold tabular-nums text-cream"
+            className="text-lg font-bold tabular-nums text-saffron"
           />
           {cartQty > 0 ? (
             <QuantityStepper
@@ -279,11 +308,14 @@ export default function MenuCard({ dish, index, showToast, onOpenDish }) {
             <button
               type="button"
               onClick={handleAdd}
-              aria-label={t('card.add')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-saffron px-4 py-2.5 text-xs font-semibold text-ink-950 transition active:scale-[.98] hover:bg-saffron/85"
+              aria-label={t('card.addNamed', { name })}
+              className="group/add inline-flex items-center gap-1.5 rounded-full bg-saffron px-4 py-2.5 text-xs font-semibold text-ink-950 transition hover:bg-saffron/85 active:scale-[.98]"
             >
-              <Plus className="size-3.5" aria-hidden="true" />
-              {t('card.add')}
+              <Plus
+                className="size-3.5 transition-transform duration-200 group-hover/add:rotate-90"
+                aria-hidden="true"
+              />
+              {t('card.addShort')}
             </button>
           )}
         </div>

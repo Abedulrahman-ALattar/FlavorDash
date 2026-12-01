@@ -7,25 +7,32 @@ const STAGE_SECONDS = 10
 
 const TRACKER_TIMELINES = {
   delivery: [
-    { label: 'Order Received', icon: Check, eta: [20, 30] },
-    { label: 'Preparing in Kitchen', icon: ChefHat, eta: [15, 25] },
-    { label: 'Out for Delivery', icon: Truck, eta: [5, 10] },
-    { label: 'Delivered', icon: CheckCircle2, eta: [0, 2] },
+    { labelKey: 'confirmed', icon: Check, eta: [20, 30] },
+    { labelKey: 'preparing', icon: ChefHat, eta: [15, 25] },
+    { labelKey: 'outForDelivery', icon: Truck, eta: [5, 10] },
+    { labelKey: 'delivered', icon: CheckCircle2, eta: [0, 2] },
   ],
   pickup: [
-    { label: 'Order Received', icon: Check, eta: [25, 35] },
-    { label: 'Preparing in Kitchen', icon: ChefHat, eta: [10, 20] },
-    { label: 'Ready for Pickup', icon: ShoppingBag, eta: [5, 15] },
-    { label: 'Picked Up', icon: CheckCircle2, eta: [0, 3] },
+    { labelKey: 'confirmed', icon: Check, eta: [25, 35] },
+    { labelKey: 'preparing', icon: ChefHat, eta: [10, 20] },
+    { labelKey: 'readyForPickup', icon: ShoppingBag, eta: [5, 15] },
+    { labelKey: 'pickedUp', icon: CheckCircle2, eta: [0, 3] },
   ],
 }
 
-export default function LiveOrderStatusTracker({ mode, order, onReorder }) {
+export default function LiveOrderStatusTracker({
+  mode,
+  order,
+  onReorder,
+  initialStage = 0,
+}) {
   const { locale, t } = useLocale()
-  const [stage, setStage] = useState(0)
-  const [elapsed, setElapsed] = useState(0)
   const stages = TRACKER_TIMELINES[mode] || TRACKER_TIMELINES.delivery
   const lastStage = stages.length - 1
+  const [stage, setStage] = useState(() =>
+    Math.min(Math.max(0, initialStage), lastStage),
+  )
+  const [elapsed, setElapsed] = useState(0)
   const atFinalStage = stage === lastStage
   const remaining = Math.max(0, STAGE_SECONDS - elapsed)
   const overallProgress = atFinalStage
@@ -82,12 +89,12 @@ export default function LiveOrderStatusTracker({ mode, order, onReorder }) {
       </div>
 
       <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-        {stages.map(({ label, icon: Icon, eta }, index) => {
+        {stages.map(({ labelKey, icon: Icon, eta }, index) => {
           const done = index < stage
           const current = index === stage
           return (
             <li
-              key={label}
+              key={labelKey}
               aria-current={current ? 'step' : undefined}
               className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-semibold ${
                 current
@@ -98,7 +105,7 @@ export default function LiveOrderStatusTracker({ mode, order, onReorder }) {
               }`}
             >
               <span
-                className={`inline-flex size-6 shrink-0 items-center justify-rounded-center ${
+                className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ${
                   current
                     ? 'bg-saffron text-ink-950'
                     : done
@@ -110,10 +117,13 @@ export default function LiveOrderStatusTracker({ mode, order, onReorder }) {
               </span>
               <span className="min-w-0">
                 <span className="block truncate">
-                  {label}
+                  {t(`checkout.timeline.${labelKey}`)}
                 </span>
                 <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-smoke">
-                  {eta ? `${formatNumber(eta[0], locale)}–${formatNumber(eta[1], locale)} min` : ''}
+                  {t('checkout.timeline.etaRange', {
+                    from: formatNumber(eta[0], locale),
+                    to: formatNumber(eta[1], locale),
+                  })}
                 </span>
               </span>
             </li>

@@ -186,19 +186,28 @@ function DeliveryMeter({ totals, mode }) {
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[.02] px-3 py-2.5">
-      <p className="flex items-center justify-between gap-3 text-[11px] tabular-nums text-smoke">
+    <div className="rounded-2xl border border-saffron/20 bg-saffron/[.05] px-3.5 py-3">
+      <p className="flex items-center justify-between gap-3 text-[11px] font-medium tabular-nums text-smoke">
         <span className="inline-flex items-center gap-1.5">
-          <Truck className="size-3.5 text-saffron" aria-hidden="true" />
+          <Truck className="size-3.5 shrink-0 text-saffron" aria-hidden="true" />
           {t('cart.freeDeliveryProgress', {
             amount: formatCurrency(totals.amountToFreeDelivery),
           })}
         </span>
-        <span className="tabular-nums text-cream/70">{Math.round(progress)}%</span>
+        <span className="shrink-0 font-semibold text-saffron">
+          {Math.round(progress)}%
+        </span>
       </p>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+      <div
+        role="progressbar"
+        aria-label={t('cart.freeDeliveryProgressAria')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress)}
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
+      >
         <div
-          className="h-full rounded-full bg-saffron transition-[width] duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-saffron to-ember transition-[width] duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>

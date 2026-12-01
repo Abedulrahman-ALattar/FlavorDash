@@ -10,7 +10,6 @@ export default function ModalShell({
   className = '',
 }) {
   const dialogRef = useRef(null)
-  useFocusTrap(open)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -21,6 +20,8 @@ export default function ModalShell({
       dialog.close()
     }
   }, [open])
+
+  useFocusTrap(open, dialogRef)
 
   useEffect(() => {
     if (!open) return undefined

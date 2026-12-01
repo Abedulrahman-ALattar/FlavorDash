@@ -44,7 +44,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 8.25rem;
   }
 
   body {
@@ -412,6 +412,30 @@ html[lang="ar"] .display-title {
 
 .live-dot {
   animation: pulse-soft 2s ease-in-out infinite;
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.badge-pop {
+  animation: badge-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-theme="light"] .site-navbar {
+  box-shadow: 0 10px 30px rgba(31, 25, 18, 0.08);
+}
+
+[data-theme="light"] .category-bar {
+  box-shadow: 0 16px 30px -24px rgba(31, 25, 18, 0.28);
 }
 
 .no-scrollbar {
